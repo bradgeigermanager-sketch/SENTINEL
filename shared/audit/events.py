@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from shared.audit.chain import append_entry
 from shared.db.models import AuditLogEntry
 from shared.schemas.audit_log import AuditEventType
-from shared.observability.value_state import ValueStateRecord
+from shared.schemas.value_state import ValueStateRecord
 
 
 async def record_event_scored(
