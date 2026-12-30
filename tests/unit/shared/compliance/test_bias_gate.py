@@ -190,7 +190,7 @@ def test_wrapper_rejects_inconsistent_counts() -> None:
         evaluate_bias_gate_from_dict(
             {
                 "A": {
-                    "total_cases": 100,
+                    "total_cases": 101,
                     "true_positives": 50,
                     "false_positives": 5,
                     "true_negatives": 35,
