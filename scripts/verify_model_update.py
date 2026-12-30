@@ -4,16 +4,16 @@
 # root for full terms.
 
 
-"""CI gate: refuse to deploy a pattern/model update without bias parity.
+"""CI gate: refuse to deploy a pattern/model update without an evaluable bias audit.
 
-Reads a bias audit JSON (produced by the BFF /bias-audit endpoint or an offline
-run of the scoring engine across a labelled corpus) and exits 0 if parity holds,
-non-zero otherwise.
+Exit codes:
+    0: audit passed
+    1: audit was evaluable and parity failed
+    2: audit input is missing or invalid
+    3: audit is inconclusive and requires review
 
-Example:
-    python -m scripts.verify_model_update \
-        --audit docs/compliance/bias-audit-latest.json \
-        --parity-delta 0.10
+Every non-zero result blocks the model/pattern update. Inconclusive is not
+reported as a fairness failure, but it is never accepted as a pass.
 """
 
 from __future__ import annotations
@@ -22,6 +22,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+from pydantic import ValidationError
 
 from shared.compliance.bias_gate import evaluate_bias_gate_from_dict
 
@@ -37,23 +39,41 @@ def main() -> int:
         print(f"ERROR: audit file {audit_path} does not exist", file=sys.stderr)
         return 2
 
-    payload = json.loads(audit_path.read_text())
-    groups = payload.get("groups", payload)
-    report = evaluate_bias_gate_from_dict(groups, parity_delta=args.parity_delta)
+    try:
+        payload = json.loads(audit_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("audit JSON root must be an object")
+        groups = payload.get("groups", payload)
+        if not isinstance(groups, dict):
+            raise ValueError("audit 'groups' value must be an object")
+        report = evaluate_bias_gate_from_dict(groups, parity_delta=args.parity_delta)
+    except (OSError, json.JSONDecodeError, TypeError, ValueError, ValidationError) as exc:
+        print(f"ERROR: invalid bias audit: {exc}", file=sys.stderr)
+        return 2
 
     print(
         json.dumps(
             {
+                "status": report.status,
                 "passed": report.passed,
                 "parity_delta": report.parity_delta,
-                "fpr_spread": round(report.fpr_spread, 4),
-                "fnr_spread": round(report.fnr_spread, 4),
+                "fpr_spread": (
+                    round(report.fpr_spread, 4) if report.fpr_spread is not None else None
+                ),
+                "fnr_spread": (
+                    round(report.fnr_spread, 4) if report.fnr_spread is not None else None
+                ),
+                "unevaluable_groups": list(report.unevaluable_groups),
                 "reasons": list(report.reasons),
             },
             indent=2,
         )
     )
-    return 0 if report.passed else 1
+    if report.status == "passed":
+        return 0
+    if report.status == "inconclusive":
+        return 3
+    return 1
 
 
 if __name__ == "__main__":
