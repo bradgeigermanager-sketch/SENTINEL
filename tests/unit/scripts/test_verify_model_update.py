@@ -76,6 +76,7 @@ def test_cli_returns_inconclusive_and_serializes_undefined_spread(
     output = json.loads(capsys.readouterr().out)
     assert output["status"] == "inconclusive"
     assert output["passed"] is False
+    assert output["review_required"] is True
     assert output["fpr_spread"] is None
     assert output["unevaluable_groups"] == ["A", "B"]
 
