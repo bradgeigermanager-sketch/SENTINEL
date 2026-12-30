@@ -129,7 +129,7 @@ def test_fails_when_group_size_is_insufficient_and_reports_inconclusive() -> Non
     audit = BiasAuditReport(
         groups=(
             _group("A", tp=5, fp=0, tn=20, fn=0),
-            _group("B", tp=60, fp=5, tn=90, fn=10),
+            _group("B", tp=150, fp=5, tn=95, fn=0),
         )
     )
     report = evaluate_bias_gate(audit)
