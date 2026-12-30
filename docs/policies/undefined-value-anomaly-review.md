@@ -175,7 +175,7 @@ The implementation is acceptable only when:
 
 ## 11. Implemented fairness-gate behavior
 
-The initial SENTINEL implementation is being aligned with this protocol in `shared/compliance/bias_gate.py`:
+The SENTINEL fairness-gate implementation on this review branch applies this protocol in `shared/compliance/bias_gate.py`:
 
 - `GroupRates.fpr` and `GroupRates.fnr` return an optional numeric value. A zero denominator produces `None`, not `0.0`.
 - `GroupRates` validates that all four confusion-matrix counts are non-negative strict integers and sum exactly to `total_cases`.
