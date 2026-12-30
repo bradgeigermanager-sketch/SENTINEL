@@ -40,6 +40,7 @@ class AuditEventType(StrEnum):
     HONEYPOT_EVIDENCE_PACKAGED = "honeypot.evidence_packaged"
     FEDERATION_PUBLISHED = "federation.published"
     FEDERATION_RECEIVED = "federation.received"
+    VALUE_STATE_REVIEW_REQUIRED = "value_state.review_required"
 
 
 GENESIS_HASH: str = "0" * 64
