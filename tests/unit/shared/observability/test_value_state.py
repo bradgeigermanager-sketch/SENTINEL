@@ -113,3 +113,16 @@ def test_invalid_requires_reason() -> None:
         disposition=ValueDisposition.INVALID_INPUT,
     )
     assert record.review_required is True
+
+@pytest.mark.parametrize(
+    ("state", "value"),
+    [
+        (ValueState.EXPLICIT_ZERO, 2),
+        (ValueState.EXPLICIT_ZERO, False),
+        (ValueState.EXPLICIT_FALSE, 0),
+        (ValueState.EXPLICIT_EMPTY, "not empty"),
+    ],
+)
+def test_explicit_state_must_match_its_value(state: ValueState, value: object) -> None:
+    with pytest.raises(ValidationError):
+        ValueStateRecord(state=state, value=value)
