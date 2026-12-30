@@ -95,7 +95,10 @@ class ValueStateRecord(FrozenModel):
             "", [], {}, (), set()
         ):
             raise ValueError("explicit_empty requires an empty string or collection")
-        if self.state in _REASON_REQUIRED_STATES and not self.reason:
+        if (
+            self.state not in _VALUE_REQUIRED_STATES
+            and not self.reason
+        ):
             raise ValueError(f"state '{self.state.value}' requires a reason")
         if self.state == ValueState.NOT_APPLICABLE and (
             self.disposition == ValueDisposition.UNREVIEWED
