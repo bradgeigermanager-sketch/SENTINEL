@@ -11,7 +11,7 @@ from uuid import uuid4
 import pytest
 
 from shared.audit import events
-from shared.observability.value_state import ValueState, ValueStateRecord
+from shared.schemas.value_state import ValueState, ValueStateRecord
 
 
 @pytest.mark.asyncio
