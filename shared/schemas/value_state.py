@@ -56,13 +56,6 @@ _VALUE_REQUIRED_STATES = {
     ValueState.EXPLICIT_FALSE,
     ValueState.EXPLICIT_EMPTY,
 }
-_REASON_REQUIRED_STATES = {
-    ValueState.NOT_APPLICABLE,
-    ValueState.INVALID,
-    ValueState.SUPPRESSED,
-}
-
-
 class ValueStateRecord(FrozenModel):
     """Auditable representation of one value's state."""
 
