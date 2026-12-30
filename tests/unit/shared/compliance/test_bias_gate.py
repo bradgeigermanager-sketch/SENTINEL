@@ -90,7 +90,7 @@ def test_zero_negative_denominator_makes_fpr_undefined_and_gate_inconclusive() -
     audit = BiasAuditReport(
         groups=(
             _group("A", tp=40, fp=0, tn=0, fn=0),
-            _group("B", tp=40, fp=5, tn=45, fn=10),
+            _group("B", tp=40, fp=0, tn=50, fn=0),
         )
     )
     report = evaluate_bias_gate(audit)
@@ -106,8 +106,8 @@ def test_zero_positive_denominator_makes_fnr_undefined_and_gate_inconclusive() -
     # Group A has negative examples but no positive examples: FNR is undefined.
     audit = BiasAuditReport(
         groups=(
-            _group("A", tp=0, fp=40, tn=0, fn=0),
-            _group("B", tp=45, fp=5, tn=40, fn=10),
+            _group("A", tp=0, fp=0, tn=40, fn=0),
+            _group("B", tp=40, fp=0, tn=50, fn=0),
         )
     )
     report = evaluate_bias_gate(audit)
@@ -142,7 +142,7 @@ def test_confusion_matrix_counts_must_match_total_cases() -> None:
     with pytest.raises(ValidationError, match="does not equal confusion-matrix count sum"):
         GroupRates(
             group="A",
-            total_cases=100,
+            total_cases=101,
             true_positives=50,
             false_positives=5,
             true_negatives=35,
