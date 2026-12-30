@@ -56,6 +56,7 @@ def main() -> int:
             {
                 "status": report.status,
                 "passed": report.passed,
+                "review_required": report.status != "passed",
                 "parity_delta": report.parity_delta,
                 "fpr_spread": (
                     round(report.fpr_spread, 4) if report.fpr_spread is not None else None
