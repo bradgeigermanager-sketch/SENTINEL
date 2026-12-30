@@ -3,8 +3,9 @@
 - Date: 2026-12-30
 - Branch: `review/initial-assessment-2026-12-30`
 - Pull request: #1 (draft)
-- Reviewed implementation: `shared/compliance/bias_gate.py`
-- Test module: `tests/unit/shared/compliance/test_bias_gate.py`
+- Core implementation: `shared/compliance/bias_gate.py`
+- CLI/deployment gate: `scripts/verify_model_update.py`
+- Tests: `tests/unit/shared/compliance/test_bias_gate.py` and `tests/unit/scripts/test_verify_model_update.py`
 
 ## Changes made
 
@@ -15,13 +16,14 @@
 5. Group confusion-matrix counts must be non-negative strict integers and sum to `total_cases`.
 6. The dictionary wrapper requires all five count fields rather than defaulting omitted fields to zero.
 7. The parity threshold must be finite and in the inclusive interval [0, 1].
-8. Regression tests cover zero denominators, empty/single-group audits, insufficient sample size, count mismatch, missing dictionary fields, threshold validation, and ordinary pass/fail cases.
+8. The model-update CLI now emits explicit status and nullable spreads. It exits 0 for passed, 1 for evaluable parity failure, 2 for missing/invalid audit input, and 3 for inconclusive evidence. Every nonzero result blocks an update; inconclusive is separately labelled for review.
+9. Regression tests cover undefined denominators, empty/single-group audits, insufficient sample size, count mismatch, missing dictionary fields, threshold validation, and CLI exit/report behavior.
 
 ## Validation evidence
 
-- An isolated local Pydantic/pytest harness using the revised model and evaluator passed **9 focused checks**.
+- An isolated local Pydantic/pytest harness using the revised model, evaluator, and CLI passed **12 focused checks**.
 - This was not a run of the complete repository test suite.
-- The draft PR currently has no reported GitHub Actions workflow runs or commit check-runs for its head commit. CI status is therefore **unavailable/unverified**, not passed.
+- GitHub reports no Actions workflow runs or commit check-runs for the draft PR head. CI status is therefore **unavailable/unverified**, not passed.
 - Ruff formatting/linting and mypy have not been run in the repository environment.
 
 ## Remaining review items
@@ -29,6 +31,6 @@
 - Verify all callers and serialized API consumers handle `status`, nullable spreads, and optional group rates.
 - Run the full repository CI and inspect its actual logs.
 - Revisit the fixed 0.10 threshold and 30-case minimum with statistical justification; add confidence intervals, sample-size adequacy, and subgroup/intersectional coverage.
-- Confirm how the downstream model-update/deployment pipeline handles the new inconclusive state. It must block a release or model update that requires a passing audit, without treating inconclusive as a failed fairness finding or as a pass.
+- Confirm that all model/pattern update paths invoke `scripts/verify_model_update.py` or enforce the same fail-closed contract. The CLI is now safe when invoked, but this review has not established that every release path invokes it.
 
 No merge, deployment, release, or production-data operation was performed.
