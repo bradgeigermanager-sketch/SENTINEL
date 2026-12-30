@@ -88,6 +88,18 @@ class ValueStateRecord(FrozenModel):
                 f"state '{self.state.value}' cannot carry a business value; "
                 "preserve it in evidence, not as a substitute result"
             )
+        if self.state == ValueState.EXPLICIT_ZERO and (
+            isinstance(self.value, bool)
+            or not isinstance(self.value, (int, float))
+            or self.value != 0
+        ):
+            raise ValueError("explicit_zero requires a numeric value equal to zero")
+        if self.state == ValueState.EXPLICIT_FALSE and self.value is not False:
+            raise ValueError("explicit_false requires the boolean value false")
+        if self.state == ValueState.EXPLICIT_EMPTY and self.value not in (
+            "", [], {}, (), set()
+        ):
+            raise ValueError("explicit_empty requires an empty string or collection")
         if self.state in _REASON_REQUIRED_STATES and not self.reason:
             raise ValueError(f"state '{self.state.value}' requires a reason")
         if self.state == ValueState.NOT_APPLICABLE and (
