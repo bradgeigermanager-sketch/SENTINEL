@@ -171,3 +171,18 @@ The implementation is acceptable only when:
 - tests cover both expected and anomalous missingness;
 - reports expose coverage and limitations honestly;
 - dispositions and corrections are auditable and reversible.
+
+
+## 11. Implemented fairness-gate behavior
+
+The initial SENTINEL implementation is being aligned with this protocol in `shared/compliance/bias_gate.py`:
+
+- `GroupRates.fpr` and `GroupRates.fnr` return an optional numeric value. A zero denominator produces `None`, not `0.0`.
+- `GroupRates` validates that all four confusion-matrix counts are non-negative strict integers and sum exactly to `total_cases`.
+- The dictionary wrapper requires every metric field. It does not manufacture zero-valued counts for omitted fields.
+- `BiasGateReport.status` distinguishes `passed`, `failed`, and `inconclusive`; `passed` is true only for the passed state.
+- A missing FPR or FNR in any group makes the corresponding spread unavailable and the overall result inconclusive unless another evaluable metric independently demonstrates a parity failure. Small group samples also remain inconclusive.
+- An unevaluable group is named in `unevaluable_groups`, with a reason identifying the missing denominator.
+- Parity thresholds must be finite and between 0 and 1 inclusive.
+
+This is a correctness safeguard, not a complete fairness methodology. The current fixed threshold and minimum sample-size policy still require documented justification, uncertainty intervals, subgroup coverage, calibration analysis, and independent review. An inconclusive result means the evidence cannot support a pass; it does not by itself establish unfairness.
