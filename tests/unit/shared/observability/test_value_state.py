@@ -7,7 +7,7 @@
 import pytest
 from pydantic import ValidationError
 
-from shared.observability.value_state import (
+from shared.schemas.value_state import (
     ValueDisposition,
     ValueState,
     ValueStateRecord,
