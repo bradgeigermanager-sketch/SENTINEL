@@ -224,3 +224,38 @@ async def record_federation_received(
             "actor_hash": actor_hash,
         },
     )
+
+
+async def record_value_state_review_required(
+    session: AsyncSession,
+    *,
+    tenant_id: UUID,
+    field_path: str,
+    state: str,
+    disposition: str,
+    contract_ref: str | None,
+    source: str | None,
+    actor_id: UUID | None,
+    timestamp: datetime,
+) -> AuditLogEntry:
+    """Record a non-value state without copying the underlying value or reason.
+
+    Sensitive source values and free-text explanations belong in an appropriately
+    protected evidence record, not in this general-purpose audit event.
+    """
+    return await append_entry(
+        session,
+        tenant_id=tenant_id,
+        event_type=AuditEventType.VALUE_STATE_REVIEW_REQUIRED.value,
+        actor_id=actor_id,
+        timestamp=timestamp,
+        details={
+            "field_path": field_path,
+            "state": state,
+            "disposition": disposition,
+            "contract_ref": contract_ref,
+            "source": source,
+            "review_required": True,
+            "decision_eligible": False,
+        },
+    )
