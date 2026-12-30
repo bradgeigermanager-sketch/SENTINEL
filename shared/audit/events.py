@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from shared.audit.chain import append_entry
 from shared.db.models import AuditLogEntry
 from shared.schemas.audit_log import AuditEventType
+from shared.observability.value_state import ValueStateRecord
 
 
 async def record_event_scored(
@@ -231,10 +232,7 @@ async def record_value_state_review_required(
     *,
     tenant_id: UUID,
     field_path: str,
-    state: str,
-    disposition: str,
-    contract_ref: str | None,
-    source: str | None,
+    record: ValueStateRecord,
     actor_id: UUID | None,
     timestamp: datetime,
 ) -> AuditLogEntry:
@@ -243,6 +241,8 @@ async def record_value_state_review_required(
     Sensitive source values and free-text explanations belong in an appropriately
     protected evidence record, not in this general-purpose audit event.
     """
+    if not record.review_required:
+        raise ValueError("only non-value states can create review-required audit events")
     return await append_entry(
         session,
         tenant_id=tenant_id,
@@ -251,10 +251,10 @@ async def record_value_state_review_required(
         timestamp=timestamp,
         details={
             "field_path": field_path,
-            "state": state,
-            "disposition": disposition,
-            "contract_ref": contract_ref,
-            "source": source,
+            "state": record.state.value,
+            "disposition": record.disposition.value,
+            "contract_ref": record.contract_ref,
+            "source": record.source,
             "review_required": True,
             "decision_eligible": False,
         },
